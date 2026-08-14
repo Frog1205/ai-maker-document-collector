@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="AI 创客家管理员文档收集工具" />
+  <meta name="theme-color" content="#f6f3ea" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="文档收集台 · AI 创客家" />
+  <meta property="og:description" content="安全收集、整理与下载 AI 创客家 Word 文档。" />
+  <meta property="og:image" content="./og.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="文档收集台 · AI 创客家" />
+  <meta name="twitter:description" content="安全收集、整理与下载 AI 创客家 Word 文档。" />
+  <meta name="twitter:image" content="./og.png" />
+  <title>文档收集台 · AI 创客家</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+
+  <main class="shell">
+    <header class="brand-bar">
+      <a class="brand" href="./" aria-label="AI 创客家文档收集台首页">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span><strong>AI 创客家</strong><small>DOCUMENT INTAKE</small></span>
+      </a>
+      <div id="accountArea" class="account-area" hidden>
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="accountEmail"></span>
+        <button id="logoutButton" class="text-button" type="button">退出</button>
+      </div>
+    </header>
+
+    <section id="setupView" class="center-card setup-card" hidden>
+      <p class="eyebrow">首次配置</p>
+      <h1>还差两项连接信息</h1>
+      <p>复制 <code>config.example.js</code> 为 <code>config.js</code>，填入 Supabase 项目地址和 anon key，然后刷新页面。</p>
+      <a class="secondary-button" href="./README.md">查看配置说明</a>
+    </section>
+
+    <section id="loginView" class="login-layout" hidden>
+      <div class="login-story">
+        <p class="eyebrow">创作资料归档</p>
+        <h1>把每一份灵感，<br />收进同一个地方。</h1>
+        <p>面向 AI 创客家管理员的 Word 文档收集、整理与下载工具。</p>
+        <div class="story-tags" aria-label="产品能力">
+          <span>安全登录</span><span>Word 上传</span><span>集中管理</span>
+        </div>
+      </div>
+
+      <div class="login-card">
+        <p class="eyebrow">ADMIN ACCESS</p>
+        <h2>管理员登录</h2>
+        <p class="muted">使用在后台创建的管理员账号。</p>
+        <form id="loginForm" class="form-stack">
+          <label>邮箱
+            <input id="emailInput" type="email" autocomplete="username" placeholder="admin@example.com" required />
+          </label>
+          <label>密码
+            <span class="password-wrap">
+              <input id="passwordInput" type="password" autocomplete="current-password" placeholder="请输入密码" minlength="6" required />
+              <button id="togglePassword" type="button" aria-label="显示密码">显示</button>
+            </span>
+          </label>
+          <p id="loginError" class="form-error" role="alert" hidden></p>
+          <button id="loginButton" class="primary-button" type="submit">进入文档台</button>
+        </form>
+      </div>
+    </section>
+
+    <section id="dashboardView" class="dashboard" hidden>
+      <div class="hero-row">
+        <div>
+          <p class="eyebrow">DOCUMENT LIBRARY</p>
+          <h1>文档收集台</h1>
+          <p class="muted">收集课程资料、项目方案与活动文档。</p>
+        </div>
+        <div class="document-count"><strong id="documentCount">0</strong><span>份文档</span></div>
+      </div>
+
+      <div class="workspace-grid">
+        <section class="upload-card" aria-labelledby="uploadTitle">
+          <div>
+            <p class="eyebrow">上传新文档</p>
+            <h2 id="uploadTitle">把 Word 文件放到这里</h2>
+          </div>
+          <form id="uploadForm">
+            <input id="fileInput" type="file" accept=".doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden />
+            <button id="dropZone" class="drop-zone" type="button">
+              <span class="upload-icon" aria-hidden="true">↥</span>
+              <strong>选择文件或拖放上传</strong>
+              <small>支持 .doc、.docx，单个文件不超过 20 MB</small>
+            </button>
+            <div id="selectedFile" class="selected-file" hidden>
+              <span class="file-badge">DOC</span>
+              <span><strong id="selectedName"></strong><small id="selectedSize"></small></span>
+              <button id="clearFile" type="button" aria-label="移除已选择文件">×</button>
+            </div>
+            <label class="note-field">备注（可选）
+              <textarea id="noteInput" rows="3" maxlength="200" placeholder="例如：第 5 期课程教案 / 等待审核"></textarea>
+            </label>
+            <div class="upload-actions">
+              <span id="uploadStatus" class="muted" role="status"></span>
+              <button id="uploadButton" class="primary-button" type="submit" disabled>上传文档</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="library-card" aria-labelledby="libraryTitle">
+          <div class="library-head">
+            <div>
+              <p class="eyebrow">文档库</p>
+              <h2 id="libraryTitle">最近收集</h2>
+            </div>
+            <label class="search-box">
+              <span aria-hidden="true">⌕</span>
+              <input id="searchInput" type="search" placeholder="搜索文件名或备注" aria-label="搜索文件名或备注" />
+            </label>
+          </div>
+          <div id="documentList" class="document-list"></div>
+          <div id="emptyState" class="empty-state" hidden>
+            <span aria-hidden="true">文</span>
+            <h3>还没有收集文档</h3>
+            <p>上传第一份 Word 文件后，它会出现在这里。</p>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./config.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
